@@ -4,8 +4,8 @@ import com.daqem.arc.Arc;
 import com.daqem.uilib.gui.component.sprite.SpriteComponent;
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -32,12 +32,12 @@ public abstract class AbstractTabWidget extends ButtonWidget {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         this.iconComponent.setX(getX() + 4);
         this.iconComponent.setY(getY() + 6 + (isSelected() ? 0 : 2));
 
         guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SPRITES.get(isSelected(), isSelected()),
                 this.getX(),
                 this.getY(),
@@ -45,7 +45,7 @@ public abstract class AbstractTabWidget extends ButtonWidget {
                 this.getHeight(),
                 ARGB.white(this.alpha)
         );
-        this.iconComponent.extractRenderStateBase(guiGraphics, mouseX, mouseY, partialTick, getWidth(), getHeight());
+        this.iconComponent.extractRenderStateBase(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks(), getWidth(), getHeight());
     }
 
     public boolean isSelected() {

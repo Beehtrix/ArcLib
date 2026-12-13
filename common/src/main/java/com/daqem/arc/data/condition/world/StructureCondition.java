@@ -30,7 +30,7 @@ public class StructureCondition extends AbstractCondition {
     @Override
     public boolean isMet(ActionData actionData) {
         if (actionData.getPlayer().arc$getLevel() instanceof ServerLevel serverLevel) {
-            return serverLevel.structureManager().getStructureWithPieceAt(actionData.getPlayer().arc$getPlayer().blockPosition(), structureTag).isValid();
+            return serverLevel.structureManager().getStructureWithPieceAt(actionData.getPlayer().arc$getPlayer().blockPosition(), structureTag) != null;
         }
         return false;
     }

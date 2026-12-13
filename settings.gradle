@@ -31,4 +31,4 @@ include("testmod-common")
 include("testmod-fabric")
 include("testmod-neoforge")
 
-rootProject.name = "ArcLib 26.3"
+rootProject.name = "ArcLib 26.4"
