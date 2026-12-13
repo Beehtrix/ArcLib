@@ -8,22 +8,31 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.util.concurrent.CompletableFuture;
 
-public class ActionArgument implements ArgumentType<IAction> {
+public class ActionArgument implements SerializableArgument.ContextFree<IAction> {
+
+    public static final ActionArgument INSTANCE = new ActionArgument();
+    public static final SerializableArgument.Type<ActionArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
 
     private final ActionHolderManager actionHolderManager;
 
-    public ActionArgument() {
+    private ActionArgument() {
         this.actionHolderManager = ActionHolderManager.getInstance();
     }
 
-    public static ActionArgument action() {
-        return new ActionArgument();
+    public static ArgumentType<IAction> action() {
+        return INSTANCE.toBrigadier();
+    }
+
+    @Override
+    public SerializableArgument.Type<ActionArgument> type() {
+        return TYPE;
     }
 
     @Override
@@ -35,8 +44,8 @@ public class ActionArgument implements ArgumentType<IAction> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(actionHolderManager.getActionLocationStrings(), builder);
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(actionHolderManager.getActionLocationStrings(), builder);
     }
 
     public static IAction getAction(CommandContext<?> context, String name) {

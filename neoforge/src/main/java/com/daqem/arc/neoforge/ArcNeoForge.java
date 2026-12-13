@@ -2,9 +2,7 @@ package com.daqem.arc.neoforge;
 
 import com.daqem.arc.Arc;
 import com.daqem.arc.command.argument.ActionArgument;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -21,8 +19,8 @@ public class ArcNeoForge {
     }
 
     private void registerCommandArgumentTypes(IEventBus modEventBus) {
-        DeferredRegister<ArgumentTypeInfo<?, ?>> argTypeRegistry = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, Arc.MOD_ID);
-        argTypeRegistry.register("action", () -> ArgumentTypeInfos.registerByClass(ActionArgument.class, SingletonArgumentInfo.contextFree(ActionArgument::action)));
+        DeferredRegister<SerializableArgument.Type<?>> argTypeRegistry = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, Arc.MOD_ID);
+        argTypeRegistry.register("action", () -> ActionArgument.TYPE);
         argTypeRegistry.register(modEventBus);
     }
 }

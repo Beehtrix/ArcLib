@@ -13,7 +13,6 @@ import com.daqem.arc.mixin.MobEffectInstanceAccessor;
 import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public class EffectAmplifierAdditionReward extends AbstractReward {
@@ -35,7 +34,7 @@ public class EffectAmplifierAdditionReward extends AbstractReward {
         MobEffectInstance effect = actionData.getData(IActionDataType.MOB_EFFECT_INSTANCE);
         if (effect != null) {
             int resolvedAddition = (int) Math.round(addition.resolve(actionData));
-            var newAmplifier = Mth.clamp(effect.getAmplifier() + resolvedAddition, 0, 255);
+            var newAmplifier = Math.clamp(effect.getAmplifier() + resolvedAddition, 0, 255);
             ((MobEffectInstanceAccessor) effect).arc$setAmplifier(newAmplifier);
         }
         return new ActionResult();

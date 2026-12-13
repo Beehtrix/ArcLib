@@ -24,7 +24,7 @@ public class DimensionCondition extends AbstractCondition {
 
     @Override
     public Component getDescription() {
-        return getDescription(dimension.identifier());
+        return getDescription(dimension.identifier().toString());
     }
 
     @Override

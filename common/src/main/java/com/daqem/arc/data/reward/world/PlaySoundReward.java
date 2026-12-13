@@ -38,7 +38,7 @@ public class PlaySoundReward extends AbstractReward {
 
     @Override
     public Component getDescription() {
-        return getDescription(soundEvent.value().location());
+        return getDescription(soundEvent.value().location().toString());
     }
 
     @Override

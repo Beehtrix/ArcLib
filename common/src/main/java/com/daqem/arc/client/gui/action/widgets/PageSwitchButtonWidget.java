@@ -2,7 +2,7 @@ package com.daqem.arc.client.gui.action.widgets;
 
 import com.daqem.uilib.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -19,10 +19,10 @@ public class PageSwitchButtonWidget extends ButtonWidget {
     }
 
     @Override
-    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
-        super.extractContents(guiGraphics, i, j, f);
+    protected void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+        super.extractContents(guiGraphics);
         guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 this.spriteLocation,
                 getX(),
                 getY(),

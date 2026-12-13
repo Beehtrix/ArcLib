@@ -3,8 +3,8 @@ package com.daqem.arc.fabric;
 import com.daqem.arc.Arc;
 import com.daqem.arc.command.argument.ActionArgument;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class ArcFabric implements ModInitializer {
 
@@ -15,6 +15,6 @@ public class ArcFabric implements ModInitializer {
     }
 
     private void registerCommandArgumentTypes() {
-        ArgumentTypeRegistry.registerArgumentType(Arc.API.getId("action"), ActionArgument.class, SingletonArgumentInfo.contextFree(ActionArgument::action));
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Arc.API.getId("action"), ActionArgument.TYPE);
     }
 }

@@ -1,0 +1,29 @@
+{
+  "holder": {
+    "type": "arc:player",
+    "id": "arc:player"
+  },
+  "type": "arc:on_add_effect",
+  "conditions": [
+    {
+      "type": "arc:effect",
+      "effect": {
+        "id": "minecraft:luck",
+        "amplifier": 0
+      },
+      "check_amplifier": false
+    },
+    {
+      "type": "arc:structure",
+      "structure": "minecraft:village"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "arc:item",
+      "item": {
+        "id": "minecraft:gold_block"
+      }
+    }
+  ]
+}
