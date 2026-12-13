@@ -1,0 +1,140 @@
+name: arclib
+topology: { server: true, clients: [alice] }
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - client.alice.connect: {}
+  - server.run_command: { command: "op alice" }
+  - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+  - server.player.set_gamemode: { name: alice, mode: survival }
+  - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5], yaw: 0.0, pitch: 90.0 }
+  - server.world.set_time: { time: 6000 }
+  # Wait for the "chat messages can't be verified" toast to leave the screenshots.
+  - client.alice.wait_ticks: { ticks: 240 }
+cases:
+  - name: command_opens_action_screen_and_pages
+    steps:
+      - server.run_command: { command: "arc screen action test:feather_on_jump", as_player: alice, save_as: r }
+      - assert: { expr: "r.success == true", message: "${r.output}" }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: client.alice, call: { client.alice.screen.inspect: { save_as: s } }, expr: "s.open == true && contains(s.class_name, 'ActionScreen')" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screenshot: { name: action_screen }
+      - client.alice.input.mouse_move: { x: 320, y: 120 }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screenshot: { name: action_screen_hover }
+      - client.alice.input.key: { key: "key.keyboard.right", action: "tap" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screenshot: { name: action_screen_next, must_differ_from: action_screen }
+      - client.alice.screen.close: {}
+  # NeoForge only accepts components, numbers, booleans and strings as translation arguments.
+  - name: pages_with_identifiers_in_description_open
+    steps:
+      - server.run_command: { command: "arc screen action test:obsidian_on_enter_nether", as_player: alice, save_as: r }
+      - assert: { expr: "r.success == true", message: "${r.output}" }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: client.alice, call: { client.alice.screen.inspect: { save_as: s } }, expr: "s.open == true && contains(s.class_name, 'ActionScreen')" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screen.close: {}
+      - server.run_command: { command: "arc screen action test:diamond_ore_on_strip_dark_oak", as_player: alice, save_as: r }
+      - assert: { expr: "r.success == true", message: "${r.output}" }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: client.alice, call: { client.alice.screen.inspect: { save_as: s } }, expr: "s.open == true && contains(s.class_name, 'ActionScreen')" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screen.close: {}
+      - server.run_command: { command: "arc screen action test:gold_on_luck_inside_village", as_player: alice, save_as: r }
+      - assert: { expr: "r.success == true", message: "${r.output}" }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: client.alice, call: { client.alice.screen.inspect: { save_as: s } }, expr: "s.open == true && contains(s.class_name, 'ActionScreen')" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screen.close: {}
+  - name: holders_screen
+    steps:
+      - server.run_command: { command: "arc screen holders", as_player: alice, save_as: r }
+      - assert: { expr: "r.success == true", message: "${r.output}" }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: client.alice, call: { client.alice.screen.inspect: { save_as: s } }, expr: "s.open == true && contains(s.class_name, 'ActionHoldersScreen')" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screenshot: { name: holders_screen }
+      - client.alice.screen.close: {}
+  - name: typed_command_and_tab_completion
+    steps:
+      - client.alice.screen.close: {}
+      - client.alice.input.key: { key: "key.keyboard.t", action: "tap" }
+      - client.alice.wait_ticks: { ticks: 10 }
+      - client.alice.input.char: { text: "/arc screen action test:feather_on_j" }
+      - client.alice.wait_ticks: { ticks: 20 }
+      - client.alice.screenshot: { name: completion }
+      - client.alice.input.key: { key: "key.keyboard.tab", action: "tap" }
+      - client.alice.wait_ticks: { ticks: 5 }
+      - client.alice.screenshot: { name: completed }
+      - client.alice.input.key: { key: "key.keyboard.enter", action: "tap" }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: client.alice, call: { client.alice.screen.inspect: { save_as: s } }, expr: "s.open == true && contains(s.class_name, 'ActionScreen')" }
+      - client.alice.screen.close: {}
+  - name: unknown_action_rejected
+    steps:
+      - server.run_command: { command: "arc screen action test:nope", as_player: alice, save_as: r }
+      - assert: { expr: "r.success == false && contains(str(r.output), 'Unknown action location')", message: "${r.output}" }
+  - name: permission_required
+    steps:
+      - server.run_command: { command: "deop alice" }
+      - server.run_command: { command: "arc screen holders", as_player: alice, save_as: r }
+      - server.run_command: { command: "op alice" }
+      - assert: { expr: "r.success == false", message: "${r.output}" }
+  - name: jump_reward
+    steps:
+      - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5] }
+      - server.player.clear_inventory: { name: alice }
+      - client.alice.wait_ticks: { ticks: 10 }
+      - client.alice.input.move: { jump: true, ticks: 3 }
+      - wait_until: { timeout_ticks: 40, interval_ticks: 2, actor: server, call: { server.player.query: { name: alice, save_as: p } }, expr: "contains(str(p.inventory), 'feather')" }
+  - name: land_reward_uses_fall_distance
+    steps:
+      - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5] }
+      - client.alice.wait_ticks: { ticks: 10 }
+      - server.player.clear_inventory: { name: alice }
+      - server.player.teleport: { name: alice, pos: [0.5, 6.0, 0.5] }
+      - server.wait_ticks: { ticks: 30 }
+      - server.player.query: { name: alice, save_as: p }
+      - assert: { expr: "!contains(str(p.inventory), 'slime_ball')", message: "short fall must not reward" }
+      - server.player.teleport: { name: alice, pos: [0.5, 10.0, 0.5] }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: server, call: { server.player.query: { name: alice, save_as: p } }, expr: "contains(str(p.inventory), 'slime_ball')" }
+  - name: effect_amplifier_is_clamped
+    steps:
+      - server.run_command: { command: "effect give alice minecraft:haste 30 0" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.player.query: { name: alice, save_as: p }
+      - assert: { expr: "contains(str(p.effects), '255')", message: "${p.effects}" }
+      - server.run_command: { command: "effect clear alice" }
+  - name: structure_condition_outside
+    steps:
+      - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5] }
+      - server.wait_ticks: { ticks: 10 }
+      - server.player.clear_inventory: { name: alice }
+      - server.run_command: { command: "effect clear alice" }
+      - server.run_command: { command: "effect give alice minecraft:luck 5 0" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.player.query: { name: alice, save_as: p }
+      - assert: { expr: "contains(str(p.inventory), 'coal_block') && !contains(str(p.inventory), 'gold_block')", message: "${p.inventory}" }
+  # Uses the plains village that level-seed 1 generates around 240, 128 in a flat world.
+  - name: structure_condition_inside
+    steps:
+      - server.player.set_gamemode: { name: alice, mode: creative }
+      - server.player.clear_inventory: { name: alice }
+      - server.player.teleport: { name: alice, pos: [241.5, -59.0, 129.5] }
+      - server.wait_ticks: { ticks: 20 }
+      - server.run_command: { command: "effect clear alice" }
+      - server.run_command: { command: "effect give alice minecraft:luck 5 0" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.player.teleport: { name: alice, pos: [238.5, -59.0, 129.5] }
+      - server.wait_ticks: { ticks: 20 }
+      - server.run_command: { command: "effect clear alice" }
+      - server.run_command: { command: "effect give alice minecraft:luck 5 0" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.player.teleport: { name: alice, pos: [241.5, -59.0, 126.5] }
+      - server.wait_ticks: { ticks: 20 }
+      - server.run_command: { command: "effect clear alice" }
+      - server.run_command: { command: "effect give alice minecraft:luck 5 0" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.player.teleport: { name: alice, pos: [238.5, -59.0, 126.5] }
+      - server.wait_ticks: { ticks: 20 }
+      - server.run_command: { command: "effect clear alice" }
+      - server.run_command: { command: "effect give alice minecraft:luck 5 0" }
+      - server.wait_ticks: { ticks: 5 }
+      - server.player.query: { name: alice, save_as: p }
+      - assert: { expr: "contains(str(p.inventory), 'gold_block')", message: "${p.inventory}" }

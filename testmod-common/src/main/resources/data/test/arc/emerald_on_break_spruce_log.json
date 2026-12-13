@@ -1,0 +1,21 @@
+{
+  "holder": {
+    "type": "arc:player",
+    "id": "arc:player"
+  },
+  "type": "arc:on_break_block",
+  "conditions": [
+    {
+      "type": "arc:block",
+      "block": "minecraft:spruce_log"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "arc:item",
+      "item": {
+        "id": "minecraft:emerald"
+      }
+    }
+  ]
+}

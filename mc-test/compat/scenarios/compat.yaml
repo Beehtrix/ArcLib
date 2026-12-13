@@ -1,0 +1,90 @@
+name: compat
+# Every reward hands out exactly one item, so the item count shows how often an action fired.
+topology: { server: true, clients: [alice] }
+setup:
+  - server.audit_mixins: {}
+  - client.alice.audit_mixins: {}
+  - server.hello: { save_as: h }
+  - assert: { expr: "contains(str(h.mods), 'fallingtree') && contains(str(h.mods), 'rightclickharvest')", message: "${h.mods}" }
+  - client.alice.connect: {}
+  - server.run_command: { command: "op alice" }
+  - server.world.fill: { from: [-8, 3, -8], to: [8, 3, 8], block: "minecraft:stone" }
+  - server.player.set_gamemode: { name: alice, mode: survival }
+  - server.world.set_time: { time: 6000 }
+  # Right after joining, the client can still ignore its first attack.
+  - client.alice.wait_ticks: { ticks: 100 }
+cases:
+  - name: single_log_fires_once
+    steps:
+      - server.world.clear_area: { from: [-4, 4, -4], to: [8, 14, 4] }
+      - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5], yaw: -90.0, pitch: 36.0 }
+      - server.player.clear_inventory: { name: alice }
+      - server.world.set_block: { pos: [2, 4, 0], block: "minecraft:spruce_log" }
+      # Enough haste to break a log in one hit, as the test client cannot keep mining.
+      - server.run_command: { command: "effect give alice minecraft:haste 30 100" }
+      - server.player.give: { name: alice, item: "minecraft:diamond_axe" }
+      - client.alice.input.look: { yaw: -90.0, pitch: 36.0 }
+      - client.alice.wait_ticks: { ticks: 10 }
+      - client.alice.input.attack: { hold_ticks: 2 }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: server, call: { server.world.get_block: { pos: [2, 4, 0], save_as: b } }, expr: "contains(b.block, 'air')" }
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "clear alice minecraft:emerald 0", save_as: c }
+      - assert: { expr: "contains(str(c.output), 'Found 1 matching')", message: "expected 1 emerald: ${c.output}" }
+  - name: fallingtree_fires_once_per_log
+    steps:
+      - server.world.clear_area: { from: [-4, 4, -4], to: [8, 14, 4] }
+      - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5], yaw: -90.0, pitch: 36.0 }
+      - server.player.clear_inventory: { name: alice }
+      - server.world.set_block: { pos: [2, 4, 0], block: "minecraft:spruce_log" }
+      - server.world.set_block: { pos: [2, 5, 0], block: "minecraft:spruce_log" }
+      - server.world.set_block: { pos: [2, 6, 0], block: "minecraft:spruce_log" }
+      - server.world.set_block: { pos: [2, 7, 0], block: "minecraft:spruce_log" }
+      - server.world.set_block: { pos: [2, 8, 0], block: "minecraft:spruce_log" }
+      - server.world.set_block: { pos: [2, 9, 0], block: "minecraft:spruce_log" }
+      - server.world.fill: { from: [1, 10, -1], to: [3, 11, 1], block: "minecraft:spruce_leaves" }
+      # Enough haste to break a log in one hit, as the test client cannot keep mining.
+      - server.run_command: { command: "effect give alice minecraft:haste 30 100" }
+      - server.player.give: { name: alice, item: "minecraft:diamond_axe" }
+      - client.alice.input.look: { yaw: -90.0, pitch: 36.0 }
+      - client.alice.wait_ticks: { ticks: 10 }
+      - client.alice.input.attack: { hold_ticks: 2 }
+      - wait_until: { timeout_ticks: 100, interval_ticks: 2, actor: server, call: { server.world.get_block: { pos: [2, 9, 0], save_as: b } }, expr: "contains(b.block, 'air')" }
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "clear alice minecraft:emerald 0", save_as: c }
+      - assert: { expr: "contains(str(c.output), 'Found 6 matching')", message: "expected 6 emerald: ${c.output}" }
+  - name: normal_harvest_fires_once
+    steps:
+      - server.world.clear_area: { from: [-4, 4, -4], to: [8, 14, 4] }
+      - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5], yaw: -90.0, pitch: 36.0 }
+      - server.player.clear_inventory: { name: alice }
+      - server.world.set_block: { pos: [2, 3, 0], block: "minecraft:farmland", properties: { moisture: "7" } }
+      - server.world.set_block: { pos: [2, 4, 0], block: "minecraft:wheat", properties: { age: "7" } }
+      - client.alice.input.look: { yaw: -90.0, pitch: 40.0 }
+      - client.alice.wait_ticks: { ticks: 10 }
+      - client.alice.input.attack: { hold_ticks: 2 }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: server, call: { server.world.get_block: { pos: [2, 4, 0], save_as: b } }, expr: "contains(b.block, 'air')" }
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "clear alice minecraft:quartz 0", save_as: c }
+      - assert: { expr: "contains(str(c.output), 'Found 1 matching')", message: "expected 1 quartz: ${c.output}" }
+      - server.run_command: { command: "clear alice minecraft:lapis_block 0", save_as: c }
+      - assert: { expr: "contains(str(c.output), 'Found 1 matching')", message: "expected 1 lapis_block: ${c.output}" }
+      - server.run_command: { command: "clear alice minecraft:amethyst_shard 0", save_as: c }
+      - assert: { expr: "!contains(str(c.output), 'Found')", message: "expected no amethyst_shard: ${c.output}" }
+  - name: rightclickharvest_fires_once
+    steps:
+      - server.world.clear_area: { from: [-4, 4, -4], to: [8, 14, 4] }
+      - server.player.teleport: { name: alice, pos: [0.5, 4.0, 0.5], yaw: -90.0, pitch: 36.0 }
+      - server.player.clear_inventory: { name: alice }
+      - server.world.set_block: { pos: [2, 3, 0], block: "minecraft:farmland", properties: { moisture: "7" } }
+      - server.world.set_block: { pos: [2, 4, 0], block: "minecraft:wheat", properties: { age: "7" } }
+      - client.alice.input.look: { yaw: -90.0, pitch: 40.0 }
+      - client.alice.wait_ticks: { ticks: 10 }
+      - client.alice.input.use_item: { hold_ticks: 1 }
+      - wait_until: { timeout_ticks: 60, interval_ticks: 2, actor: server, call: { server.world.get_block: { pos: [2, 4, 0], save_as: b } }, expr: "contains(b.block, 'wheat') && str(b.properties.age) == '0'" }
+      - server.wait_ticks: { ticks: 10 }
+      - server.run_command: { command: "clear alice minecraft:quartz 0", save_as: c }
+      - assert: { expr: "contains(str(c.output), 'Found 1 matching')", message: "expected 1 quartz: ${c.output}" }
+      - server.run_command: { command: "clear alice minecraft:lapis_block 0", save_as: c }
+      - assert: { expr: "contains(str(c.output), 'Found 1 matching')", message: "expected 1 lapis_block: ${c.output}" }
+      - server.run_command: { command: "clear alice minecraft:amethyst_shard 0", save_as: c }
+      - assert: { expr: "contains(str(c.output), 'Found 1 matching')", message: "expected 1 amethyst_shard: ${c.output}" }

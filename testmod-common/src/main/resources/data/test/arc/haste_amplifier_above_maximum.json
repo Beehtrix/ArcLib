@@ -1,0 +1,23 @@
+{
+  "holder": {
+    "type": "arc:player",
+    "id": "arc:player"
+  },
+  "type": "arc:on_add_effect",
+  "conditions": [
+    {
+      "type": "arc:effect",
+      "effect": {
+        "id": "minecraft:haste",
+        "amplifier": 0
+      },
+      "check_amplifier": false
+    }
+  ],
+  "rewards": [
+    {
+      "type": "arc:effect_amplifier_addition",
+      "addition": 300
+    }
+  ]
+}
