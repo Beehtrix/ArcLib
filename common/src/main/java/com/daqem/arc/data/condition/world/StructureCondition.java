@@ -24,7 +24,7 @@ public class StructureCondition extends AbstractCondition {
 
     @Override
     public Component getDescription() {
-        return getDescription(structureTag.location());
+        return getDescription(structureTag.location().toString());
     }
 
     @Override
