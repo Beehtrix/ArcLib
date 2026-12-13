@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -90,8 +91,7 @@ public class BlocksCondition extends AbstractCondition {
 
         @Override
         public BlocksCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
-            List<ArcBlockState> blocks = friendlyByteBuf.readList(buf ->
-                    ArcBlockState.STREAM_CODEC.decode((RegistryFriendlyByteBuf) buf));
+            List<ArcBlockState> blocks = ArcBlockState.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf);
             List<TagKey<Block>> blockTags = new ArrayList<>();
 
             int tagCount = friendlyByteBuf.readVarInt();
@@ -110,8 +110,7 @@ public class BlocksCondition extends AbstractCondition {
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, BlocksCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeCollection(type.blockStates, (buf, blockState) ->
-                    ArcBlockState.STREAM_CODEC.encode((RegistryFriendlyByteBuf) buf, blockState));
+            ArcBlockState.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.blockStates);
             friendlyByteBuf.writeVarInt(type.blockTags.size());
             type.blockTags.forEach(tag -> friendlyByteBuf.writeIdentifier(tag.location()));
         }

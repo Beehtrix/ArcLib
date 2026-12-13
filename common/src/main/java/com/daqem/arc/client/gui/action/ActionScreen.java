@@ -6,15 +6,15 @@ import com.daqem.arc.client.gui.action.components.ActionComponent;
 import com.daqem.arc.client.gui.action.widgets.PageSwitchButtonWidget;
 import com.daqem.uilib.gui.AbstractScreen;
 import com.daqem.uilib.gui.background.BlurredBackground;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
 public class ActionScreen extends AbstractScreen {
 
-    private static final int KEY_BACK = GLFW.GLFW_KEY_LEFT;
-    private static final int KEY_FORWARD = GLFW.GLFW_KEY_RIGHT;
+    private static final int KEY_BACK = InputConstants.KEY_LEFT;
+    private static final int KEY_FORWARD = InputConstants.KEY_RIGHT;
 
     private final List<IAction> actions;
     private IAction selectedAction;

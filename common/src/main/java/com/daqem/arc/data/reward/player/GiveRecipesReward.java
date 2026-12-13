@@ -6,8 +6,8 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -53,13 +53,13 @@ public class GiveRecipesReward extends AbstractReward {
 
         @Override
         public GiveRecipesReward fromNetwork(RegistryFriendlyByteBuf friendlyByteBuf, double chance, int priority) {
-            return new GiveRecipesReward(chance, priority, friendlyByteBuf.readList(FriendlyByteBuf::readIdentifier));
+            return new GiveRecipesReward(chance, priority, Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf));
         }
 
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, GiveRecipesReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeCollection(type.recipes, FriendlyByteBuf::writeIdentifier);
+            Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.recipes);
         }
     }
 }

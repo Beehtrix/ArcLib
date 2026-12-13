@@ -19,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
@@ -145,7 +146,7 @@ public class ItemsCondition extends AbstractCondition {
         @Override
         public ItemsCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf buf, boolean inverted) {
             ComponentMatchType componentMatchType = buf.readEnum(ComponentMatchType.class);
-            List<ArcItemStack> items = buf.readList(buf1 -> ArcItemStack.STREAM_CODEC.decode((RegistryFriendlyByteBuf) buf1));
+            List<ArcItemStack> items = ArcItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf);
 
             int tagCount = buf.readVarInt();
             List<TagKey<Item>> itemTags = new ArrayList<>(tagCount);
@@ -160,7 +161,7 @@ public class ItemsCondition extends AbstractCondition {
         public void toNetwork(RegistryFriendlyByteBuf buf, ItemsCondition type) {
             IConditionSerializer.super.toNetwork(buf, type);
             buf.writeEnum(type.componentMatchType);
-            buf.writeCollection(type.items, (buf1, stack) -> ArcItemStack.STREAM_CODEC.encode((RegistryFriendlyByteBuf) buf1, stack));
+            ArcItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, type.items);
 
             buf.writeVarInt(type.itemTags.size());
             for (TagKey<Item> tag : type.itemTags) {

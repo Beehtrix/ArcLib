@@ -36,7 +36,7 @@ public class MoveToEntityReward extends AbstractReward {
         if (entity != null) {
             float resolvedForce = (float) force.resolve(actionData);
             player.setDeltaMovement((entity.position().x - player.position().x) / 2, resolvedForce, (entity.position().z - player.position().z) / 2);
-            player.hurtMarked = true;
+            player.syncVelocity = true;
         }
         return new ActionResult();
     }

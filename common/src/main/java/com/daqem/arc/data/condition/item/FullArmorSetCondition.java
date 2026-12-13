@@ -9,6 +9,7 @@ import com.daqem.arc.model.ArcItemStack;
 import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -80,7 +81,7 @@ public class FullArmorSetCondition extends AbstractCondition {
         public FullArmorSetCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
             return new FullArmorSetCondition(
                     inverted,
-                    friendlyByteBuf.readList(object -> ItemStackTemplate.STREAM_CODEC.decode(friendlyByteBuf)).stream().map(ArcItemStack::new).toList(),
+                    ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf).stream().map(ArcItemStack::new).toList(),
                     friendlyByteBuf.readEnum(ComponentMatchType.class)
             );
         }
@@ -88,7 +89,7 @@ public class FullArmorSetCondition extends AbstractCondition {
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, FullArmorSetCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeCollection(type.armorItems.stream().map(ArcItemStack::getItemStackTemplate).toList(), (buf, itemStack) -> ItemStackTemplate.STREAM_CODEC.encode((RegistryFriendlyByteBuf) buf, itemStack));
+            ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.armorItems.stream().map(ArcItemStack::getItemStackTemplate).toList());
             friendlyByteBuf.writeEnum(type.componentMatchType);
         }
     }

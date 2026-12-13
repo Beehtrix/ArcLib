@@ -6,11 +6,12 @@ import com.daqem.arc.api.reward.IRewardSerializer;
 import com.daqem.arc.api.reward.IRewardType;
 import com.daqem.arc.data.ActionData;
 import com.google.gson.JsonObject;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import org.jetbrains.annotations.NotNull;
@@ -68,7 +69,7 @@ public class SmeltInventoryReward extends AbstractReward {
             for (ItemStack stackToAdd : itemsToAdd) {
                 player.getInventory().add(stackToAdd);
                 if (!stackToAdd.isEmpty()) {
-                    player.drop(stackToAdd, false);
+                    player.drop(stackToAdd, false, Prediction.SERVER_ONLY);
                 }
             }
         }
@@ -96,14 +97,14 @@ public class SmeltInventoryReward extends AbstractReward {
             return new SmeltInventoryReward(
                     chance,
                     priority,
-                    friendlyByteBuf.readList(FriendlyByteBuf::readIdentifier)
+                    Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf)
             );
         }
 
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, SmeltInventoryReward type) {
             IRewardSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeCollection(type.recipes, FriendlyByteBuf::writeIdentifier);
+            Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.recipes);
         }
     }
 }

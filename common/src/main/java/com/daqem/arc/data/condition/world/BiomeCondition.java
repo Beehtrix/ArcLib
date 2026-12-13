@@ -8,9 +8,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.core.Holder;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 
@@ -58,13 +58,13 @@ public class BiomeCondition extends AbstractCondition {
 
         @Override
         public BiomeCondition fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf, boolean inverted) {
-            return new BiomeCondition(inverted, friendlyByteBuf.readList(FriendlyByteBuf::readIdentifier));
+            return new BiomeCondition(inverted, Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf));
         }
 
         @Override
         public void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, BiomeCondition type) {
             IConditionSerializer.super.toNetwork(friendlyByteBuf, type);
-            friendlyByteBuf.writeCollection(type.biomes, FriendlyByteBuf::writeIdentifier);
+            Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, type.biomes);
         }
     }
 }

@@ -78,19 +78,36 @@ public interface IActionSerializer<T extends IAction> extends ArcSerializer {
     }
 
     default T fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf) {
-        return fromNetwork(location, friendlyByteBuf,
-                friendlyByteBuf.readIdentifier(),
-                ArcRegistry.ACTION_HOLDER.getOptional(friendlyByteBuf.readIdentifier()).orElse(null),
-                friendlyByteBuf.readList(object -> IRewardSerializer.fromNetwork((RegistryFriendlyByteBuf) object)),
-                friendlyByteBuf.readList(object -> IConditionSerializer.fromNetwork((RegistryFriendlyByteBuf) object)));
+        Identifier actionHolderLocation = friendlyByteBuf.readIdentifier();
+        IActionHolderType<?> actionHolderType = ArcRegistry.ACTION_HOLDER.getOptional(friendlyByteBuf.readIdentifier()).orElse(null);
+
+        int rewardCount = friendlyByteBuf.readVarInt();
+        List<IReward> rewards = new ArrayList<>(Math.min(rewardCount, 65536));
+        for (int i = 0; i < rewardCount; i++) {
+            rewards.add(IRewardSerializer.fromNetwork(friendlyByteBuf));
+        }
+
+        int conditionCount = friendlyByteBuf.readVarInt();
+        List<ICondition> conditions = new ArrayList<>(Math.min(conditionCount, 65536));
+        for (int i = 0; i < conditionCount; i++) {
+            conditions.add(IConditionSerializer.fromNetwork(friendlyByteBuf));
+        }
+
+        return fromNetwork(location, friendlyByteBuf, actionHolderLocation, actionHolderType, rewards, conditions);
     }
 
     default void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, T type) {
         friendlyByteBuf.writeIdentifier(type.getActionHolderLocation());
         friendlyByteBuf.writeIdentifier(type.getActionHolderType().getIdentifier());
-        friendlyByteBuf.writeCollection(type.getRewards(),
-                (friendlyByteBuf1, reward) -> IRewardSerializer.toNetwork(reward, (RegistryFriendlyByteBuf) friendlyByteBuf1, type.getIdentifier()));
-        friendlyByteBuf.writeCollection(type.getConditions(),
-                (friendlyByteBuf1, condition) -> IConditionSerializer.toNetwork(condition, (RegistryFriendlyByteBuf) friendlyByteBuf1, type.getIdentifier()));
+        List<IReward> rewards = type.getRewards();
+        friendlyByteBuf.writeVarInt(rewards.size());
+        for (IReward reward : rewards) {
+            IRewardSerializer.toNetwork(reward, friendlyByteBuf, type.getIdentifier());
+        }
+        List<ICondition> conditions = type.getConditions();
+        friendlyByteBuf.writeVarInt(conditions.size());
+        for (ICondition condition : conditions) {
+            IConditionSerializer.toNetwork(condition, friendlyByteBuf, type.getIdentifier());
+        }
     }
 }

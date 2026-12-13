@@ -6,6 +6,7 @@ import com.daqem.arc.data.serializer.ArcSerializer;
 import com.daqem.arc.registry.ArcRegistry;
 import com.google.gson.JsonObject;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
@@ -43,15 +44,13 @@ public interface IActionHolderSerializer<T extends IActionHolder> extends ArcSer
 
     default T fromNetwork(Identifier location, RegistryFriendlyByteBuf friendlyByteBuf) {
         var actionHolder = fromNetwork(friendlyByteBuf, location);
-        List<IAction> actions = friendlyByteBuf.readList(friendlyByteBuf1 ->
-                IActionSerializer.fromNetwork((RegistryFriendlyByteBuf) friendlyByteBuf1));
+        List<IAction> actions = IActionSerializer.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(friendlyByteBuf);
         actionHolder.addActions(actions);
         return actionHolder;
     }
 
     default void toNetwork(RegistryFriendlyByteBuf friendlyByteBuf, T type) {
         List<IAction> actions = type.getActions();
-        friendlyByteBuf.writeCollection(actions, (buf, action) ->
-                IActionSerializer.toNetwork(action, (RegistryFriendlyByteBuf) buf));
+        IActionSerializer.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(friendlyByteBuf, actions);
     }
 }

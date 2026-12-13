@@ -51,7 +51,7 @@ public class AdvancementCondition extends AbstractCondition {
             if (parentId != null && advancement.parent().isPresent() && !advancement.parent().get().equals(parentId)) {
                 return false;
             }
-            if (type != null && advancement.display().isPresent() && advancement.display().get().getType() != type) {
+            if (type != null && advancement.display().isPresent() && advancement.display().get().type() != type) {
                 return false;
             }
             return true;

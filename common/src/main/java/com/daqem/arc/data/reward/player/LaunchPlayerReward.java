@@ -35,7 +35,7 @@ public class LaunchPlayerReward extends AbstractReward {
     public ActionResult apply(ActionData actionData) {
         Player player = actionData.getPlayer().arc$getPlayer();
         player.push(forceX.resolve(actionData), forceY.resolve(actionData), forceZ.resolve(actionData));
-        player.hurtMarked = true;
+        player.syncVelocity = true;
         return new ActionResult();
     }
 
