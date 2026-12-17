@@ -31,6 +31,7 @@ public class CleanseEffectsReward extends AbstractReward {
                 .filter(effect -> (removePositive && effect.getEffect().value().getCategory() == MobEffectCategory.BENEFICIAL)
                         || (removeNegative && effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL)
                         || (removeNeutral && effect.getEffect().value().getCategory() == MobEffectCategory.NEUTRAL))
+                .toList() // Removing an effect changes the collection that is streamed
                 .forEach(effect -> player.removeEffect(effect.getEffect()));
         return new ActionResult();
     }
